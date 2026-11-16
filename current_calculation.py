@@ -514,7 +514,49 @@ def calculate_capacity(spans, spacing, depth, breadth, pitch, overhang, E, Emin,
 
         "V_allowable_S": V_allowable_S,
 
-        "V_allowable_W": V_allowable_W
+        "V_allowable_W": V_allowable_W,
+
+        "RB": RB,
+
+        "FbE": FbE,
+
+        "S": S,
+
+        "I": I,
+
+        "A": A,
+
+        "CF_Fb": CF_Fb,
+
+        "CF_Ft": CF_Ft,
+
+        "CF_Fc": CF_Fc,
+
+        "Cr": Cr,
+
+        "Fv_prime_D": Fv_prime_D,
+
+        "Fv_prime_Lr": Fv_prime_Lr,
+
+        "Fv_prime_S": Fv_prime_S,
+
+        "Fv_prime_W": Fv_prime_W,
+
+        "Fb_star_D": Fb_star_D,
+
+        "Fb_star_Lr": Fb_star_Lr,
+
+        "Fb_star_S": Fb_star_S,
+
+        "Fb_star_W": Fb_star_W,
+
+        "CL_neg_D": CL_neg_D,
+
+        "CL_neg_Lr": CL_neg_Lr,
+
+        "CL_neg_S": CL_neg_S,
+
+        "CL_neg_W": CL_neg_W
 
     }
 
@@ -1748,6 +1790,7 @@ def analyze_roof(roof_data, top_level):
 
     print (spanscap)
 
+    vaulted_braced = str(roof_data.get('vaulted', '')).strip().lower() in ('true', '1', 'yes')
     capacity = calculate_capacity(spanscap, member_spacing,  framing_depth,framing_breadth, deg_pitch, overhang,
 
                                   modulus_E, modulus_E_minimum, bending_stress_Fb, shear_stress_Fv,
@@ -1755,7 +1798,20 @@ def analyze_roof(roof_data, top_level):
                                   specific_gravity_G, CF_B, CF_C, Cr, CD_D, CD_L, CD_S, CD_W,
 
                                   capacity_I_in4=cap_I_in4, capacity_S_in3=cap_S_in3, CF_T=CF_T, is_tji=is_tji_member,
-                                  vaulted=str(roof_data.get('vaulted', '')).strip().lower() in ('true', '1', 'yes'))
+                                  vaulted=vaulted_braced)
+
+    if str(top_level.get('include_capacity', '')).strip().lower() in ('true', '1', 'yes'):
+        final_result["capacity"] = {
+            "inputs": {
+                "spans": [float(s) for s in spanscap], "spacing": float(roof_data.get('memberspacing', 24)),
+                "depth": framing_depth,
+                "breadth": framing_breadth, "pitch": deg_pitch, "overhang": overhang, "E": modulus_E,
+                "Emin": modulus_E_minimum, "Fb": bending_stress_Fb, "Fv": shear_stress_Fv, "G": specific_gravity_G,
+                "CF_B": CF_B, "CF_T": CF_T, "CF_C": CF_C, "Cr": Cr, "CD_D": CD_D, "CD_L": CD_L, "CD_S": CD_S,
+                "CD_W": CD_W, "is_tji": is_tji_member, "vaulted": vaulted_braced,
+            },
+            "outputs": {k: float(v) for k, v in capacity.items()},
+        }
 
 
     # Ensure 'load_cases' key exists in final_result and print debug information
